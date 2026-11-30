@@ -1,0 +1,21 @@
+const fs=require('fs');const src=['data1.js','data2.js','data3.js'].map(f=>fs.readFileSync(__dirname+'/../src/'+f,'utf8')).join('\n');
+eval(src+';globalThis.D={TOPICS,FORGE,STUDIO,PIPES,REGEX,CHMOD_SCEN}');
+const {TOPICS,FORGE,STUDIO,PIPES,REGEX,CHMOD_SCEN}=D;let bad=0;const fail=m=>{bad++;console.log('FAIL',m)};
+const ids=new Set();let nm=0,nt=0,np=0;
+for(const t of TOPICS){if(ids.has(t.id))fail('dup id '+t.id);ids.add(t.id);
+  for(const k of ['id','name','short','unit','icon','notes'])if(!t[k])fail(t.id+' missing '+k);
+  if(t.short.length>10)fail(t.id+' short too long');
+  (t.mcq||[]).forEach((q,i)=>{nm++;if(!Array.isArray(q[1])||q[2]<0||q[2]>=q[1].length)fail(`${t.id} mcq ${i} bad answer index`);if(new Set(q[1]).size!==q[1].length)fail(`${t.id} mcq ${i} dup options`)});
+  (t.type||[]).forEach((q,i)=>{nt++;if(!Array.isArray(q[1])||!q[1].length||q[1].some(a=>!a))fail(`${t.id} type ${i} no answers`);if(q[3]&&!['$','>>>',':','NORMAL','tex','#','sftp>'].includes(q[3]))fail(`${t.id} type ${i} odd prompt ${q[3]}`)});
+  (t.pairs||[]).forEach(p=>{np++;if(p.length!==2)fail(t.id+' pair')});
+  if((t.pairs||[]).length<5)fail(t.id+' <5 pairs');
+  if((t.notes.match(/```/g)||[]).length%2)fail(t.id+' unbalanced fences');
+}
+FORGE.forEach((s,i)=>{s.lines.forEach((l,k)=>(l[2]||[]).forEach(d=>{if(d>=k)fail(`forge ${i} line ${k} dep ${d} not earlier`);if(s.lines[d][0]!==3&&s.lines[d][0]!==2)fail(`forge ${i} dep on header line`)}));
+  const texts=[...s.lines.map(l=>l[1]),...s.bad.map(b=>b[0])];if(new Set(texts).size!==texts.length)fail('forge '+i+' duplicate tile text')});
+STUDIO.forEach((s,i)=>{s.checks.forEach(([l,re])=>{const ok=typeof re==='function'?re(s.model):re.test(s.model);if(!ok)fail(`studio ${i} model fails: ${l}`)})});
+REGEX.forEach((r,i)=>{const re=new RegExp(r.sol,r.flags||'');r.lines.forEach(([s,w])=>{if(re.test(s)!==w)fail(`regex ${i} sol wrong on "${s}"`)})});
+PIPES.forEach((p,i)=>{const all=p.ans.flat();p.bad.forEach(b=>{if(all.includes(b))fail(`pipe ${i} decoy also in answer: ${b}`)})});
+CHMOD_SCEN.forEach(s=>{if(!/^[0-7]{3}$/.test(s[1]))fail('chmod '+s[1])});
+console.log(`topics ${TOPICS.length}, mcq ${nm}, type ${nt}, cards ${np}, forge ${FORGE.length}, studio ${STUDIO.length}, pipes ${PIPES.length}, regex ${REGEX.length}`);
+console.log(bad?bad+' failures':'ALL CHECKS PASSED');
