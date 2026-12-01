@@ -11,6 +11,7 @@ A browser study game for the COMS 6100 (Fundamentals of Computational Science) f
   - Quiz: multiple choice with explanations
   - Terminal: type the real command
   - Match: drag and drop
+- **Exam Day Prep:** 603 commands and facts from every chapter in 41 categories, each with a one-line explanation, plus search and ▶ buttons that send a command to the Linux Lab.
 - **Arcade games:**
   - Slurm Forge: drag job-script lines into order
   - Script Studio: write a whole Slurm script, auto-graded

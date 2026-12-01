@@ -131,6 +131,7 @@ function wireBack(fn){$$('[data-back]').forEach(b=>b.onclick=()=>go(fn))}
 
 /* ---------- HOME ---------- */
 const GAMES=[
+ {id:'prep',name:'Exam Day Prep',icon:'book',sub:'Every command from every chapter, each with a one-line explanation',run:()=>prep()},
  {id:'forge',name:'Slurm Forge',icon:'forge',sub:'Drag #SBATCH lines into a working job script',run:()=>forgeMenu()},
  {id:'studio',name:'Script Studio',icon:'pen',sub:'Write a full Slurm script from scratch, auto-graded',run:()=>studioMenu()},
  {id:'pipes',name:'Pipe Dream',icon:'pipe',sub:'Drag commands into the right pipeline order',run:()=>pipeMenu()},
@@ -151,7 +152,7 @@ function home(){
       <div class="eyebrow">COMS 6100 · Fundamentals of Computational Science</div>
       <h1>Study for the final like you're <em>submitting jobs</em>.</h1>
       <p class="muted">Every topic from your slides: Linux, regex, sed and awk, SSH and processes, Slurm, Vim, LaTeX, then Python, NumPy, Matplotlib and pandas. Read the notes, then drill with quizzes, typed commands, drag-and-drop scripts and a boss fight.</p>
-      <div class="actions"><button class="btn amber" id="cta-boss">${I.skull}Start a Boss Fight</button><button class="btn ghost" id="cta-first">${I.book}Begin with Shell basics</button></div>
+      <div class="actions"><button class="btn" id="cta-prep">${I.book}Exam Day Prep</button><button class="btn amber" id="cta-boss">${I.skull}Start a Boss Fight</button><button class="btn ghost" id="cta-first">${I.book}Begin with Shell basics</button></div>
     </div>
     <div class="queue" aria-label="Your progress shown as a job queue"><pre><span class="hd">$ squeue -u $USER</span>
 <span class="hd">JOBID   PARTITION NAME       ST  DONE</span>
@@ -165,7 +166,7 @@ ${queue}
   <p class="legend">Progress is saved in this browser only.  <button class="btn ghost" id="reset" style="padding:3px 10px;font-size:.8rem">Reset progress</button></p>`;
   $$('[data-topic]').forEach(b=>b.onclick=()=>go(topic,TOPICS.find(t=>t.id===b.dataset.topic)));
   $$('[data-game]').forEach(b=>b.onclick=()=>go(GAMES.find(g=>g.id===b.dataset.game).run));
-  $('#cta-boss').onclick=()=>go(bossSetup);$('#cta-first').onclick=()=>go(topic,TOPICS[0]);
+  $('#cta-boss').onclick=()=>go(bossSetup);$('#cta-prep').onclick=()=>go(prep);$('#cta-first').onclick=()=>go(topic,TOPICS[0]);
   const rs=$('#reset');rs.onclick=()=>{if(rs.dataset.arm){Object.assign(S,{xp:0,right:{},missed:{},streak:0,best:0,solved:{}});save();hud();go(home)}else{rs.dataset.arm=1;rs.textContent='Click again to erase everything'}};
 }
 
@@ -461,6 +462,29 @@ function chmodGame(){
       if(ok)score++;gain(ok?12:0,ok);$('#go').hidden=true;const nx=$('#nx');nx.hidden=false;nx.focus();
       nx.onclick=()=>{round++;bits=[0,0,0,0,0,0,0,0,0];if(round<total)draw();else{if(score>=8)confetti();cg.innerHTML=`<div class="result"><div class="big">${score}/${total}</div><h2>${score===total?'Master locksmith.':'Locks cracked.'}</h2><p class="muted">Remember: 755 for scripts, 644 for files, 600 for SSH keys.</p><div class="actions" style="justify-content:center"><button class="btn amber" id="ag">${I.redo}Play again</button></div></div>`;$('#ag').onclick=()=>go(chmodGame)}}}};
   draw();
+}
+
+/* ---------- EXAM DAY PREP ---------- */
+const NOTRY=/^(Ctrl|Tab|\(|-[a-z]|r=4|0 \/|\$0|x on|& vs|why|login|compute|partition|CPU|cut on|sed vs|BEGIN|address|order|tar -cfz|sort f > f|cmd 2>&1 >|cat f \| grep x  )/;
+function prep(){
+  const units=[...new Set(PREP.map(p=>p[0]))];const total=PREP.reduce((a,p)=>a+p[3].length,0);
+  const canTry=(p,c)=>p[2]&&!c.includes('\n')&&!c.includes('   ')&&!NOTRY.test(c)&&!/^[A-Z]/.test(c);
+  view.innerHTML=`${backBtn('Home')}<div class="tophead"><span class="ico">${I.book}</span><div><div class="eyebrow">Read this the night before</div><h1>Exam Day Prep</h1></div></div>
+  <p class="muted" style="max-width:70ch;margin-top:0">${total} commands and facts from every chapter, grouped the way the course was taught, Python last. Search for anything, or jump to a chapter.${window.LAB_TYPE?' Click ▶ to send a shell command to the Linux Lab terminal and try it.':''}</p>
+  <div class="prep-tools"><input id="pq" type="search" placeholder="Search: chmod, awk, --array, groupby, :wq …" aria-label="Search the command list" autocomplete="off"><span class="muted" id="pcount"></span></div>
+  <nav class="prep-nav" aria-label="Chapters">${units.map(u=>`<div class="pn-u"><b>${esc(u)}</b>${PREP.map((p,i)=>p[0]===u?`<a href="#" data-j="${i}">${esc(p[1])}</a>`:'').join('')}</div>`).join('')}</nav>
+  ${units.map(u=>`<h2 class="prep-unit" data-u="${esc(u)}">${esc(u)}</h2>`+PREP.map((p,i)=>p[0]!==u?'':`<section class="prep-sec" id="ps-${i}"><h3>${esc(p[1])}</h3><div class="prep-list">${p[3].map(([c,e])=>`<div class="prep-row"><code class="pc">${esc(c)}</code><div class="pe">${inl(e)}</div>${canTry(p,c)?`<button class="ptry" data-cmd="${esc(c)}" aria-label="Try ${esc(c)} in the terminal" title="Try it in the Linux Lab">▶</button>`:'<span></span>'}</div>`).join('')}</div></section>`).join('')).join('')}
+  <p class="legend" id="pnone" hidden>Nothing matches that search.</p>`;
+  wireBack(home);
+  $$('.pn-u a').forEach(a=>a.onclick=e=>{e.preventDefault();const s=$('#ps-'+a.dataset.j);if(s){s.hidden=false;s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
+  $$('.ptry').forEach(b=>b.onclick=()=>{if(window.LAB_TYPE)window.LAB_TYPE(b.dataset.cmd)});
+  const q=$('#pq'),cnt=$('#pcount');
+  const filter=()=>{const t=q.value.trim().toLowerCase();let n=0;
+    $$('.prep-sec').forEach(sec=>{const cat=sec.querySelector('h3').textContent.toLowerCase();let vis=0;
+      sec.querySelectorAll('.prep-row').forEach(r=>{const show=!t||cat.includes(t)||r.textContent.toLowerCase().includes(t);r.hidden=!show;if(show)vis++});sec.hidden=!vis;n+=vis});
+    $$('.prep-unit').forEach(h=>{let el=h.nextElementSibling,any=false;while(el&&el.classList.contains('prep-sec')){if(!el.hidden)any=true;el=el.nextElementSibling}h.hidden=!any});
+    cnt.textContent=t?`${n} match${n===1?'':'es'}`:`${total} items`;$('#pnone').hidden=n>0};
+  q.oninput=filter;filter();
 }
 
 /* ---------- BOSS + REVIEW ---------- */

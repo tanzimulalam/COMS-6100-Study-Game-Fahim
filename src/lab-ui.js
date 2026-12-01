@@ -278,6 +278,7 @@ function renderMissions(){const box=$('#lab-missions');const done=ALL.filter(m=>
 /* ---------- open / close / dock ---------- */
 const wide=matchMedia('(min-width: 1560px)');
 function setOpen(o,focus){panel.hidden=!o;fab.hidden=o;document.documentElement.classList.toggle('lab-open',o);lsSet('open',o);if(o){scrollEnd();if(focus)setTimeout(focusIn,40)}}
+window.LAB_TYPE=t=>{setOpen(true,true);if(reading&&reading.hist){inp.value=t;setTimeout(()=>{focusIn();inp.setSelectionRange(t.length,t.length)},50)}else ARC_toast('The terminal is busy: finish or Ctrl-C the current command first')};
 window.LAB_OPEN=f=>{setOpen(true,true);if(f&&!wide.matches)panel.scrollIntoView?.()};
 function init(){
   seedWorld();
