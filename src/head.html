@@ -252,6 +252,20 @@ mark{background:var(--amber-soft);color:inherit;border-bottom:2px solid var(--am
 .prep-row .pe{font-size:.9rem;color:var(--ink-2);line-height:1.45}
 .ptry{border:1px solid var(--line);background:var(--surface-2);border-radius:6px;width:28px;height:24px;font-size:.68rem;color:var(--teal);padding:0}
 .ptry:hover{border-color:var(--teal);background:var(--teal-soft)}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+@media (max-width:640px){.prep-tools{position:static}#fcount{display:none}}
+.ff-d{margin:0;padding:8px 14px 2px;font-size:.86rem;color:var(--ink-2)}
+.ff-q{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+.ff-d+.ff-q{border-top:0}
+.ff-n{font-family:var(--f-mono);font-size:.78rem;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;height:24px;display:grid;place-items:center}
+.ff-t{margin:0 0 6px;font-weight:600;line-height:1.45}
+.ff-o{margin:0 0 8px;padding-left:24px;color:var(--ink-2);font-size:.93rem;line-height:1.5}
+.ff-a{border-left:3px solid var(--ok);background:var(--ok-soft);border-radius:0 8px 8px 0;padding:6px 10px}
+.ff-a summary{cursor:pointer;font-family:var(--f-mono);font-size:.75rem;font-weight:700;color:var(--ok)}
+.ff-ans{margin-top:4px;line-height:1.5}
+.ff-a pre.code{margin:6px 0 2px;font-size:.82rem}
+.ff-w{margin:6px 0 0;font-size:.88rem;color:var(--ink-2);line-height:1.45}
+.ff-x{margin:6px 0 2px;font-size:.86rem;color:var(--bad);line-height:1.45}
 @media (max-width:640px){.prep-row{grid-template-columns:minmax(0,1fr) 28px;gap:4px 10px}.prep-row .pe{grid-column:1/2;grid-row:2}}
 /* ===== Linux Lab: a docked terminal (always dark, like a real terminal) ===== */
 [hidden]{display:none!important}

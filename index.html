@@ -259,6 +259,20 @@ mark{background:var(--amber-soft);color:inherit;border-bottom:2px solid var(--am
 .prep-row .pe{font-size:.9rem;color:var(--ink-2);line-height:1.45}
 .ptry{border:1px solid var(--line);background:var(--surface-2);border-radius:6px;width:28px;height:24px;font-size:.68rem;color:var(--teal);padding:0}
 .ptry:hover{border-color:var(--teal);background:var(--teal-soft)}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+@media (max-width:640px){.prep-tools{position:static}#fcount{display:none}}
+.ff-d{margin:0;padding:8px 14px 2px;font-size:.86rem;color:var(--ink-2)}
+.ff-q{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+.ff-d+.ff-q{border-top:0}
+.ff-n{font-family:var(--f-mono);font-size:.78rem;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:6px;height:24px;display:grid;place-items:center}
+.ff-t{margin:0 0 6px;font-weight:600;line-height:1.45}
+.ff-o{margin:0 0 8px;padding-left:24px;color:var(--ink-2);font-size:.93rem;line-height:1.5}
+.ff-a{border-left:3px solid var(--ok);background:var(--ok-soft);border-radius:0 8px 8px 0;padding:6px 10px}
+.ff-a summary{cursor:pointer;font-family:var(--f-mono);font-size:.75rem;font-weight:700;color:var(--ok)}
+.ff-ans{margin-top:4px;line-height:1.5}
+.ff-a pre.code{margin:6px 0 2px;font-size:.82rem}
+.ff-w{margin:6px 0 0;font-size:.88rem;color:var(--ink-2);line-height:1.45}
+.ff-x{margin:6px 0 2px;font-size:.86rem;color:var(--bad);line-height:1.45}
 @media (max-width:640px){.prep-row{grid-template-columns:minmax(0,1fr) 28px;gap:4px 10px}.prep-row .pe{grid-column:1/2;grid-row:2}}
 /* ===== Linux Lab: a docked terminal (always dark, like a real terminal) ===== */
 [hidden]{display:none!important}
@@ -2525,6 +2539,187 @@ Student & Class \\\\
  ['df.to_csv("out.csv", index=False)','Save'],
  ['stats from the project','Min-max (x−min)/(max−min); reverse lower-is-better (1−norm); |z|>2 investigate; bootstrap CI = resample with replacement, percentiles 2.5/97.5']]]
 ];
+/* Final-Final: the real in-class quizzes, typed from photos, with checked answers.
+   q = question, o = options (MCQ), a = correct answer (inline `code`), c = code block,
+   w = why, x = trap: what was written on the photographed paper when that was wrong. */
+const FINAL=[
+{t:"Quiz 1: Shell Foundations",d:"Days 1a and 1b: mkdir, ls, wc, find, chmod, ln, tar, globs, quoting",q:[
+ {q:"Using one command, create the directory `sandbox/exp09/` containing the four subdirectories `raw`, `processed`, `figures` and `logs`.",
+  a:"`mkdir -p sandbox/exp09/{raw,processed,figures,logs}`",w:"`-p` creates the parents too; the brace expansion turns into four paths. No spaces inside the braces."},
+ {q:"Which file in `exp07/raw/instrument_a/` was modified most recently? Write the single command that shows this with the answer on the last line.",
+  a:"`ls -ltr exp07/raw/instrument_a/`",w:"`-t` sorts by modification time (newest first) and `-r` reverses it, so the newest file ends up on the last line."},
+ {q:"Write the command that prints the number of lines in `inspect/measurements.csv` without printing the filename.",
+  a:"`wc -l < inspect/measurements.csv`",w:"With `<` the file arrives on stdin, so `wc` doesn't know its name and prints only the number. `wc -l file` would print `42 file`."},
+ {q:"Write the command that finds every file larger than 1 MB anywhere under `findlab/`.",
+  a:"`find findlab/ -type f -size +1M`",w:"`-type f` = regular files only, `-size +1M` = bigger than 1 MiB. (`-size +1024k` is the stricter version, because find rounds sizes up to whole units.)"},
+ {q:"`permlab/analyse.sh` exists but will not run. Write the command that fixes it, granting the minimum permission needed.",
+  a:"`chmod u+x permlab/analyse.sh`",w:"Only the owner (`u`) needs execute (`x`). Don't use `chmod 777` or `+x` for everyone.",x:"The paper wrote `chmod u+x analyze.sh`, which has the wrong spelling and no `permlab/` path. Copy the path and the name exactly."},
+ {q:"`linklab/runs/latest` points at the wrong run. Write one command that repoints it at `run_2026_03_14` without deleting anything first.",
+  a:"`ln -sfn run_2026_03_14 linklab/runs/latest`",w:"`-s` symbolic, `-f` replace the existing link, `-n` treat the old link as a file (don't follow it into the old run's directory). The target is relative to the link's own folder."},
+ {q:"Write the command that lists the contents of `archivelab/exp07.tar.gz` without extracting it.",
+  a:"`tar -tzf archivelab/exp07.tar.gz`",w:"`t` = list (table of contents), `z` = gzip, `f` = the file name follows. Swap `t` for `x` to extract, or for `c` to create."},
+ {q:"`sandbox/t2/` already exists. State exactly what appears inside it after the command below, and why.",qc:"cp -r template sandbox/t2",
+  a:"A new folder `sandbox/t2/template/` holding a full copy of `template` (for example `sandbox/t2/template/README.md`). Whatever was already in `t2` stays.",w:"When the destination is an existing directory, `cp -r` puts the source inside it and keeps its name. It only renames the copy to `t2` if `t2` does not exist yet."},
+ {q:"The variable `file` holds `sandbox/my results.csv`. The command below fails. Give the error message and explain in one sentence what the shell did.",qc:"wc -l < $file",
+  a:"`bash: $file: ambiguous redirect`. The unquoted `$file` was word-split on the space into two words (`sandbox/my` and `results.csv`), and a redirect needs exactly one file name.",w:"Fix: always quote variables: `wc -l < \"$file\"`."},
+ {q:"`globlab/subdir/` contains `sample050.txt`, yet `ls sample*.txt` (run in `globlab/`) does not list it. Why not?",
+  a:"A glob only matches names in one directory level, and `*` never matches a `/`. `sample*.txt` only looks in the current directory, so it never sees `subdir/`.",w:"Use `ls subdir/sample*.txt`, `ls */sample*.txt`, or `find . -name 'sample*.txt'`."},
+ {q:"`permlab/locked/` has mode 600. Listing it with `ls` succeeds, but reading a file inside with `cat` fails with Permission denied. Explain why, and give the command that fixes it.",
+  a:"On a directory, `r` lets you read the list of names, but `x` (search) is needed to open anything inside it. 600 = `rw-------`, so there is no `x`. Fix: `chmod u+x permlab/locked` (that makes it 700).",w:"Directory bits: r = list names, w = create/delete entries, x = enter it and reach the files inside."},
+ {q:"You run `ls *.zzz` in a directory containing no such files. Bash does not expand the pattern to nothing. Explain what it does instead, and why this matters inside a `for` loop.",
+  a:"An unmatched glob is left as the literal text `*.zzz`, so `ls` gets that string and says `ls: cannot access '*.zzz': No such file or directory`. In `for f in *.zzz; do …; done` the loop body runs once with `f='*.zzz'`, a file that doesn't exist, when you expected zero runs.",w:"Guard it with `shopt -s nullglob` (no match becomes nothing) or `[ -e \"$f\" ] || continue` inside the loop."}
+]},
+{t:"Quiz 2: LaTeX",d:"Document structure, lists, figures, verbatim, sections, tables, pdflatex, math",q:[
+ {q:"What are the main commands you use to begin an article? (3 commands)",c:"\\documentclass{article}\n\\begin{document}\n...\n\\end{document}",a:"`\\documentclass{article}`, `\\begin{document}`, `\\end{document}`",w:"Packages (`\\usepackage{...}`) go between `\\documentclass` and `\\begin{document}`, in the preamble."},
+ {q:"How do you create an un-numbered list? (3 commands)",c:"\\begin{itemize}\n  \\item First\n  \\item Second\n\\end{itemize}",a:"`\\begin{itemize}`, `\\item`, `\\end{itemize}`",w:"`itemize` = bullets. `enumerate` is the numbered list, so don't use it here."},
+ {q:"How do you include a figure that has a jpeg graphic?",c:"\\usepackage{graphicx}      % in the preamble\n\n\\begin{figure}[h]\n  \\centering\n  \\includegraphics[width=0.5\\textwidth]{image.jpeg}\n  \\caption{My figure}\n  \\label{fig:my}\n\\end{figure}",a:"Load `graphicx`, then `\\includegraphics[...]{image.jpeg}`, ideally inside a `figure` environment with a caption.",w:"The package name is all lower case: `graphicx` (not Graphicx, not graphics)."},
+ {q:"How do you include an unformatted snippet of code without LaTeX reformatting it?",c:"\\begin{verbatim}\nfor i in range(10):\n    print(i)\n\\end{verbatim}",a:"The `verbatim` environment.",w:"Inline you can use `\\verb|code|`. The `listings` package (`lstlisting`) adds syntax highlighting."},
+ {q:"How do you mark a section in the document?",a:"`\\section{Section name}`",w:"`\\subsection{}` and `\\subsubsection{}` go deeper; `\\section*{}` is unnumbered."},
+ {q:"Create a simple table with the columns Time and Value and the rows 0 0.1, 1 0.3, 2 0.5.",c:"\\begin{tabular}{ll}\n  Time & Value \\\\ \\hline\n  0 & 0.1 \\\\\n  1 & 0.3 \\\\\n  2 & 0.5 \\\\\n\\end{tabular}",a:"A `tabular` with two columns: `&` separates cells, `\\\\` ends a row, `\\hline` draws the line under the header.",w:"`{ll}` = two left-aligned columns (`{|l|l|}` adds vertical lines). Wrap it in `\\begin{table}...\\caption{}...\\end{table}` for a numbered table."},
+ {q:"How do you change a .tex file into a .pdf file in Linux?",a:"`pdflatex file_name.tex`",w:"It writes `file_name.pdf` next to it. Run it twice if you use references or a table of contents (with `bibtex` in between for a bibliography).",x:"The paper first tried `mv file_name.tex file_name.pdf`. Renaming does not compile anything."},
+ {q:"Write an inline integral equation with α and β as the boundaries and x·e^(2π) dx as the integrand.",a:"`$\\int_{\\alpha}^{\\beta} x e^{2\\pi} \\, dx$`",w:"Inline math goes between single `$...$` (an `equation` environment is display math, not inline). `\\int_{lower}^{upper}`, Greek letters are `\\alpha \\beta \\pi`, the exponent goes in `^{...}`, and `\\,` adds the small space before `dx`.",x:"The paper wrote `$\\left(\\alpha,\\beta\\right)$` plus `x.e^2.\\pi.dx` in an equation block, which is marked wrong: there is no `\\int` and the exponent isn't in braces."}
+]},
+{t:"Quiz 3: Linux Part IIB",d:"data.txt in mydata/, sub1/ and sub2/; head, tail, cat, sort, history, file commands. Answers assume you are inside mydata/ (the prompt shown); no cd and no cat for Q1",q:[
+ {q:"Display the data in the `data.txt` file in the directory `sub1` without using the `cat` command.",a:"`less sub1/data.txt`",w:"`more sub1/data.txt` or `head -n 100 sub1/data.txt` also work.",x:"The paper wrote `mkdir -p sub1/data.txt`, which creates a directory and displays nothing."},
+ {q:"List the first line of the file `data.txt` in the directory `sub1`.",a:"`head -n 1 sub1/data.txt`",w:"`head -1 sub1/data.txt` is the short form."},
+ {q:"Using one line of code, list the first line of the files in the `sub1` and `sub2` directories.",a:"`head -n 1 sub1/data.txt sub2/data.txt`",w:"Shorter: `head -n 1 sub{1,2}/data.txt` or `head -n 1 sub*/*`. With several files, head prints a `==> name <==` header above each one.",x:"`head n-1 …` (typo) and `head -1 /sub[1,2]` (leading `/` means the root directory; `[1,2]` is a character class that also matches a comma) are wrong."},
+ {q:"Using one line of code, list the last line of the files in the `sub1` and `sub2` directories.",a:"`tail -n 1 sub{1,2}/data.txt`",w:"Same idea as head; `tail -n 1 sub*/*` works too."},
+ {q:"Combine all the `data.txt` files into a new file called `bigdata.txt`.",a:"`cat data.txt sub1/data.txt sub2/data.txt > bigdata.txt`",w:"Shorter: `cat data.txt sub*/data.txt > bigdata.txt`. \"All\" means all three: the one here and the two in sub1 and sub2."},
+ {q:"Combine all the `data.txt` files and sort them.",a:"`sort data.txt sub*/data.txt`",w:"`sort` reads several files itself. `cat data.txt sub*/data.txt | sort` gives the same result.",x:"`cat data.txt | sort -h` only uses one file, and `-h` is for sizes like 2K or 1G."},
+ {q:"Combine all the `data.txt` files and sort them by the second column.",a:"`sort -k2,2n data.txt sub*/data.txt`",w:"`-k2,2` = sort on field 2 only; `n` = numerically (the second column holds numbers). Fields are separated by spaces by default.",x:"`sort -2` is not a valid option. Use `-k2,2`."},
+ {q:"Combine all the `data.txt` files, sort them by the second column, and then put the output into a new file called `bigdata.txt`.",a:"`sort -k2,2n data.txt sub*/data.txt > bigdata.txt`",w:"The same as the previous answer, plus `>` to write the result to the file."},
+ {q:"List the last commands that were executed and put them into a file called `mycommands.txt`.",a:"`history > mycommands.txt`",w:"`history 20 > mycommands.txt` keeps only the last 20.",x:"`!ls | mv mycommands.txt` is wrong: `!ls` re-runs a command, and `mv` doesn't read stdin."},
+ {q:"Execute the last command that started with `more`.",a:"`!more`",w:"`!string` re-runs the most recent command that started with that string. `!!` re-runs the last command, whatever it was."},
+ {q:"Create a file named \"duck\".",a:"`touch duck`"},
+ {q:"Copy the file named \"duck\" into a file named \"goose\".",a:"`cp duck goose`"},
+ {q:"Rename the file \"duck\" as a file named \"swan\".",a:"`mv duck swan`"},
+ {q:"Create a directory \"waterfowl\".",a:"`mkdir waterfowl`"},
+ {q:"Put the file \"swan\" into the directory \"waterfowl\".",a:"`mv swan waterfowl/`",w:"`mv` needs both the source and the destination.",x:"The paper wrote `mv waterfowl/swan`, which has no source: mv needs two arguments."},
+ {q:"List the files in your current directory and sort them by time.",a:"`ls -lt`",w:"`-t` sorts by modification time, newest first; `ls -ltr` puts the newest last. Both count."},
+ {q:"List the files in the directory \"waterfowl\" and sort them by size.",a:"`ls -lS waterfowl`",w:"Capital `-S` sorts by size, largest first (add `-r` for smallest first, `-h` for readable sizes).",x:"`ls waterfowl | sort -size` is wrong: sort has no `-size` option, and plain `ls` output has no sizes to sort by."},
+ {q:"Update the timestamp on the file \"goose\".",a:"`touch goose`",w:"`touch` on an existing file just updates its modification time."},
+ {q:"Delete the file \"goose\".",a:"`rm goose`"}
+]},
+{t:"Quiz 4: Text as a Data Format",d:"regex, grep, cut, sort, uniq, awk, sed, tr, zgrep; measurements.csv in ~/linux-lab2",q:[
+ {q:"Which regular expression matches the string `chr1` and nothing else, in a file that also contains `chr10` and `chr19`?",o:["`chr1`","`^chr1$`","`chr1*`","`chr1.`"],a:"**(b)** `^chr1$`",w:"`^` anchors the start and `$` the end, so the line must be exactly chr1. Plain `chr1` also matches inside chr10 and chr19."},
+ {q:"Read as a regular expression, which string does `sample*.txt` match?",o:["`sample007.txt`","`sample.txt` only","`sampletxt`","Every filename beginning with `sample`"],a:"**(c)** `sampletxt`",w:"In a regex, `*` repeats the previous character (`e*` = zero or more e's) and `.` is any one character. So `sampl` + `e*` (zero e's) + `.` (matching the `e`) + `txt` matches sampletxt. It's not a glob.",x:"The paper answered (a). sample007.txt fails because a single `.` can't cover the four characters `007.` between `sample` and `txt`: it has to match exactly one character right before `txt`."},
+ {q:"Your pipeline ends `| uniq -c` and reports far more groups than there are distinct values. What is missing?",o:["`sort` before `uniq`","`-d` on `uniq`","`sort -rn` after `uniq`","`head` at the end"],a:"**(a)** `sort` before `uniq`",w:"`uniq` only merges identical lines that are next to each other, so sort first."},
+ {q:"`cmd > out.txt` runs and the command then fails. What is the state of `out.txt`?",o:["Unchanged, because the command failed","It contains the previous contents plus an error","It does not exist","It has been truncated to zero bytes"],a:"**(d)** It has been truncated to zero bytes",w:"The shell empties the file for `>` before the command even starts. Errors go to stderr, not into the file."},
+ {q:"Which command reports the number of matching lines, counting a line with three matches only once?",o:["`grep -o pattern f | wc -l`","`grep -n pattern f`","`grep -c pattern f`","`grep -l pattern f`"],a:"**(c)** `grep -c pattern f`",w:"`-c` counts matching lines. `-o … | wc -l` counts every match (3 for that line), `-n` prints line numbers, and `-l` prints file names.",x:"The paper answered (d). `-l` lists the files that match, not a count."},
+ {q:"You need to print field 5 followed by field 2 of a CSV. Which tool can do it?",o:["`cut -d, -f5,2`","`cut -d, -f5 -f2`","`awk -F, '{print $5, $2}'`","`paste -d, -f5,2`"],a:"**(c)** `awk -F, '{print $5, $2}'`",w:"`cut` always prints fields in their original file order (2 then 5) no matter how you list them. awk prints them in the order you write."},
+ {q:"`false | sort > out.txt` reports success. Why?",o:["A pipeline reports the status of its last command only","`sort` repaired the failure","Redirection always returns success","`false` does not actually fail"],a:"**(a)** A pipeline reports the status of its last command only",w:"`sort` succeeded, so `$?` is 0. Use `set -o pipefail` to make any failing stage fail the pipeline.",x:"The paper answered (b)."},
+ {q:"A CSV row is `7,\"Smith, John\",MIT`. What does `cut -d, -f2` return?",o:["`Smith, John`","`\"Smith, John\"`","An error about unbalanced quotes","`\"Smith`"],a:"**(d)** `\"Smith`",w:"`cut` knows nothing about quotes: it splits on every comma, so field 2 is `\"Smith`. Use Python/pandas (or a CSV-aware tool) for quoted CSVs."},
+ {q:"In an awk program, what is the effect of omitting `NR>1` on a file with a header row?",o:["awk skips the header automatically","The header is processed; a text field used as a number becomes 0","awk reports a type error and stops","The header is processed and awk discards the last row to compensate"],a:"**(b)** The header is processed; a text field used as a number becomes 0",w:"awk never skips headers by itself. A word like `value` used in a sum counts as 0, but it still counts as a row, so averages come out wrong.",x:"The paper answered (a)."},
+ {q:"Which command sorts `4.0K`, `3.1M` and `13M` into ascending size order?",o:["`sort -n`","`sort -g`","`sort`","`sort -h`"],a:"**(d)** `sort -h`",w:"`-h` = human-readable numbers, so it understands K < M < G. `-n` would put 3.1M before 4.0K."},
+ {q:"Fill in the blank: `grep ____ ERROR job.log`, goal: count matching lines, print no text.",a:"`-c`",x:"The paper wrote `-lc`; `-l` prints the file name instead."},
+ {q:"Fill in: `grep ____ \"^#\" params.conf`, goal: show every line that is not a comment.",a:"`-v`",w:"`-v` inverts the match."},
+ {q:"Fill in: `awk ____ '{print $2}' data.csv`, goal: treat the comma as the field separator.",a:"`-F,`",w:"The comma is part of the answer. `-F` alone takes the next word (your program) as the separator."},
+ {q:"Fill in: `awk '____ {s+=$5} END{print s}'`, goal: skip the header row.",a:"`NR>1`",w:"NR = current record (line) number, so the condition is true from line 2 on."},
+ {q:"Fill in: `sort ____ data.csv`, goal: by field 5, numerically, descending, comma separated.",a:"`-t, -k5,5 -rn`",w:"Same as `-t, -k5,5nr`. sort's separator flag is `-t` (awk uses `-F`, cut uses `-d`).",x:"The paper wrote `-F, -k5,5 -rn`. `-F` is awk's flag, not sort's."},
+ {q:"Fill in: `sed ____ '2,4p' file`, goal: print only lines 2 to 4.",a:"`-n`",w:"`-n` turns off sed's automatic printing, so only the `p` lines appear (otherwise 2–4 print twice)."},
+ {q:"Fill in: `… | sort | uniq ____ | sort -rn`, goal: count each group, then rank.",a:"`-c`",w:"`uniq -c` puts the count in front of each line; `sort -rn` ranks by that number."},
+ {q:"Fill in: `tr ____ '\\r' < win.csv`, goal: delete carriage returns.",a:"`-d`",w:"Windows files end lines with `\\r\\n`; deleting `\\r` makes them Unix files."},
+ {q:"Fill in: `grep ____ \"step [0-9]+\" log`, goal: print only the matched text, not the line.",a:"`-oE`",w:"`-o` prints only the match. `+` is an extended-regex operator, so you also need `-E`; in basic grep a bare `+` is a literal plus sign.",x:"`-o` alone would search for a literal `+`."},
+ {q:"Fill in: `sed ____ …`, goal: edit in place on macOS.",a:"`-i ''`",w:"BSD/macOS sed needs a backup-suffix argument, so `''` means no backup. On Linux (GNU sed) plain `-i` works."},
+ {q:"Write the pipeline that lists every distinct `flag` value in `measurements.csv` with its count, most frequent first. (flag = column 6)",a:"`tail -n +2 measurements.csv | cut -d, -f6 | sort | uniq -c | sort -rn`",w:"Same thing with awk: `awk -F, 'NR>1{print $6}' measurements.csv | sort | uniq -c | sort -rn`. Check the column number with `head -1 measurements.csv`.",x:"The paper wrote `awk -F 'NR>1 …'`. `-F` needs the `,` right after it, or it eats your program as the separator."},
+ {q:"Count how many distinct sites appear in `measurements.csv`. (site = column 2)",a:"`tail -n +2 measurements.csv | cut -d, -f2 | sort -u | wc -l`",w:"The question asks for one number, so `sort -u` (unique) and `wc -l` (count them).",x:"The paper's `… | sort -n | uniq -c | sort -rn` lists a count for every site, not how many sites there are."},
+ {q:"Count the ERROR lines across all of `logs/*.log.gz` without creating an uncompressed file.",a:"`zcat logs/*.log.gz | grep -c ERROR`",w:"This gives one total. `zgrep -c ERROR logs/*.log.gz` also works but prints a separate count per file."},
+ {q:"Print `messy/params.conf` with comment lines and blank lines removed.",a:"`grep -vE '^[[:space:]]*(#|$)' messy/params.conf`",w:"`^\\s*#` = a comment line (allowing leading spaces), `^\\s*$` = an empty or space-only line; `-v` drops both. Simple two-step version: `grep -v '^#' messy/params.conf | grep -v '^$'`.",x:"`grep -vE \"^#|\\n\"` doesn't catch blank lines: grep never sees `\\n` inside a line. Use `^$`."},
+ {q:"Print the `site` and `value` columns in the order value then site, for the first five data rows. (site = column 2, value = column 5)",a:"`awk -F, 'NR>1 && NR<=6 {print $5\",\"$2}' measurements.csv`",w:"Or `awk -F, 'NR>1{print $5, $2}' measurements.csv | head -5`. You need awk because of the reordering (cut can't); `NR>1` skips the header.",x:"The paper mixed sort's `-k5,5 -k2,2` into awk, which got −10. `-k` only means something to `sort`."}
+]},
+{t:"Quiz 5: SSH, SCP, SFTP, tmux, du, processes, job control",d:"Username student01 unless stated. The page with questions 4–10 was not in the photos",q:[
+ {q:"Which command connects you to Babbage using SSH?",o:["`scp student01@Babbage.mtsu.edu`","`ssh student01@Babbage.mtsu.edu`","`sftp Babbage.mtsu.edu`","`connect Babbage.mtsu.edu`"],a:"**(B)** `ssh student01@Babbage.mtsu.edu`"},
+ {q:"Which command provides an interactive secure file-transfer session?",o:["`ssh`","`scp`","`sftp`","`ftp`"],a:"**(C)** `sftp`",w:"`scp` copies files in one shot without a session; `ftp` isn't secure."},
+ {q:"What is a primary purpose of `tmux`?",o:["Compress large files","Maintain terminal sessions that can persist after disconnecting","Display disk quotas","Terminate all running processes"],a:"**(B)** Maintain terminal sessions that can persist after disconnecting"},
+ {q:"Connect to `Herschel-nfs.cs.mtsu.edu` as `student01` using SSH.",a:"`ssh student01@Herschel-nfs.cs.mtsu.edu`",w:"Host names aren't case-sensitive; `herschel-nfs.cs.mtsu.edu` is the same machine."},
+ {q:"Display the hostname of the server you are currently connected to.",a:"`hostname`"},
+ {q:"Display your current working directory.",a:"`pwd`"},
+ {q:"Use SSH to connect to `Babbage.mtsu.edu` and run `pwd` there without opening an interactive shell.",a:"`ssh student01@Babbage.mtsu.edu pwd`",w:"Anything after the host runs remotely and then the connection closes. Quote it if it has pipes: `ssh host 'ls | wc -l'`.",x:"Use the username the question gives you (student01), not your own."},
+ {q:"Copy local file `analysis.py` to the home directory of `student01` on Babbage using SCP.",a:"`scp analysis.py student01@Babbage.mtsu.edu:~`",w:"A bare `:` at the end also means the home directory (`…mtsu.edu:`). Without the colon, scp makes a local copy named after the host!"},
+ {q:"Copy remote file `/results/results.vcf` from `student01@Babbage.mtsu.edu` to the current local directory.",a:"`scp student01@Babbage.mtsu.edu:/results/results.vcf .`",w:"The pattern is source then destination, and the `.` means here. Add `-r` for directories."},
+ {q:"Start an interactive SFTP session with `Herschel-nfs.cs.mtsu.edu` as `student01`.",a:"`sftp student01@Herschel-nfs.cs.mtsu.edu`"},
+ {q:"While inside SFTP, download remote file `results.txt` to the current local directory.",a:"`get results.txt`",w:"In sftp, `get` = download and `put` = upload. `lls`/`lcd` work on the local side."},
+ {q:"While inside SFTP, upload local file `analysis.py` to the current remote directory.",a:"`put analysis.py`"},
+ {q:"Create a new tmux session named `genomics`.",a:"`tmux new -s genomics`"},
+ {q:"Detach from the current tmux session while leaving it running.",a:"`Ctrl-b` then `d`",w:"Or type `tmux detach`. The session keeps running on the server."},
+ {q:"Reattach to tmux session `genomics`.",a:"`tmux attach -t genomics`",w:"Short form: `tmux a -t genomics`. `tmux ls` lists the sessions."},
+ {q:"Display total disk usage of `/project` in human-readable form.",a:"`du -sh /project`",w:"`-s` = one summary total, `-h` = K/M/G units."},
+ {q:"Display disk usage for `$HOME` in human-readable form, to maximum depth 2, sorted by size.",a:"`du -h --max-depth=2 $HOME | sort -h`",w:"`-d 2` is the short form of `--max-depth=2`. `sort -h` understands K/M/G.",x:"Adding `| tail -20` changes the answer; do only what is asked."},
+ {q:"Run `python analysis.py` as a background job.",a:"`python analysis.py &`",w:"A trailing `&` starts it in the background. `bg` only resumes a job that is already stopped.",x:"The paper wrote `bg python analysis.py`, which is wrong."},
+ {q:"Bring background job number 1 to the foreground.",a:"`fg %1`",w:"`jobs` lists job numbers. `Ctrl-Z` would stop the current foreground job, which isn't needed here.",x:"Don't add `Ctrl-Z` first; just `fg %1`."},
+ {q:"Terminate PID 24567 using the normal termination signal.",a:"`kill 24567`",w:"Plain `kill` sends SIGTERM (15), the polite signal; `kill -15 24567` is the same. `kill -9` (SIGKILL) is the forced last resort."}
+]},
+{t:"Quiz: Vim",d:"Modes, moving, deleting/changing, copy/paste/undo. Write keys exactly as pressed; Esc and Enter by name",q:[
+ {q:"You have an 80,000-line log on `babbage.mtsu.edu` and need to change one setting in a config file. Why reach for vim rather than editing on your laptop?",o:["Vim opens large files faster than any graphical editor","It is installed on every cluster, so you edit where the file already lives","Vim compresses the file while you edit it","Vim is the only editor that can open files over SSH"],a:"**(b)** It is installed on every cluster, so you edit where the file already lives"},
+ {q:"What is the defining idea of vim's design?",o:["Every command begins with `Ctrl`","Files are locked while you edit them","The same key means different things depending on the current mode","All editing happens through the `:` command line"],a:"**(c)** The same key means different things depending on the current mode",w:"Vim is a modal editor: `x` deletes in Normal mode but types an x in Insert mode.",x:"The paper answered (d)."},
+ {q:"You type `:wq` and the characters appear in your document instead of saving it. What happened?",o:["The file is read-only, so vim echoed the command","You were in Insert mode, where every key is text","`:wq` must be typed in Visual mode","The swap file is locked by another session"],a:"**(b)** You were in Insert mode, where every key is text",w:"Press `Esc` first, then `:wq`."},
+ {q:"In a CSV row `1,site01,inst2,11.3,ok`, why does `w` take many presses to cross it while `W` takes one?",o:["`W` is faster because it skips rendering","`w` stops at every comma because punctuation ends a word; `W` moves by whitespace-separated chunks","`w` only works on alphabetic characters","`W` moves to the end of the line, not by words"],a:"**(b)** `w` stops at every comma because punctuation ends a word; `W` moves by whitespace-separated chunks"},
+ {q:"What does the `.` command repeat?",o:["The last key you pressed","The last motion","The last search","The last change"],a:"**(d)** The last change",w:"`.` repeats the last edit (like `dd` or `ciw…Esc`). To repeat the last search use `n`.",x:"The paper answered (c)."},
+ {q:"Enter Insert mode before the cursor.",a:"`i`"},
+ {q:"Enter Insert mode at the end of the current line.",a:"`A`",w:"`a` = after the cursor, `I` = start of the line."},
+ {q:"Open a new line below the current one and start typing.",a:"`o`",w:"Capital `O` opens a line above."},
+ {q:"Return to Normal mode from anywhere.",a:"`Esc`"},
+ {q:"Save the file and quit.",a:"`:wq` Enter",w:"`:x` or `ZZ` also save and quit."},
+ {q:"Quit, discarding every change you have made.",a:"`:q!` Enter"},
+ {q:"Jump to the first line of the file.",a:"`gg`"},
+ {q:"Jump to the last line of the file.",a:"`G`"},
+ {q:"Jump to line 4,217.",a:"`4217G`",w:"`:4217` Enter also works."},
+ {q:"Move to the start of the current line.",a:"`0`",w:"`^` goes to the first non-blank character."},
+ {q:"Move to the end of the current line.",a:"`$`"},
+ {q:"Move forward five words in one command.",a:"`5w`",w:"A count goes in front of any motion.",x:"The paper wrote `5l`, which moves five characters, not five words."},
+ {q:"Scroll down half a screen.",a:"`Ctrl-d`",w:"`Ctrl-u` goes up half a screen; `Ctrl-f` / `Ctrl-b` move a full page."},
+ {q:"Search forward for ERROR, then jump to the next match.",a:"`/ERROR` Enter, then `n`",w:"`n` = next match, `N` = previous. `?ERROR` searches backward.",x:"The paper wrote `w` for next. `w` moves by a word, not to the next match."},
+ {q:"Delete the single character under the cursor.",a:"`x`"},
+ {q:"Delete the three characters starting at the cursor, in one command.",a:"`3x`",w:"`d3l` works too.",x:"The paper wrote `3d`. `d` needs a motion after it."},
+ {q:"Delete the whole current line.",a:"`dd`"},
+ {q:"Delete two whole lines in one command.",a:"`2dd`"},
+ {q:"Delete from the cursor to the end of the line.",a:"`d$`",w:"Short form: `D`."},
+ {q:"Delete from the cursor to the end of the file.",a:"`dG`"},
+ {q:"Change the word under the cursor, from anywhere inside it, replacing it with BETA.",a:"`ciw` BETA `Esc`",w:"`ciw` = change inner word: it deletes the whole word wherever the cursor is in it and enters Insert mode. `cw` only changes from the cursor onward.",x:"Using `:s/word/BETA/g` is a substitute command, not the key sequence asked for."},
+ {q:"Replace just the character under the cursor with z, without entering Insert mode.",a:"`rz`",w:"`r` + the new character."},
+ {q:"Duplicate the current line (two keystrokes).",a:"`yyp`",w:"`yy` copies (yanks) the line, `p` pastes it below. (That's 3 keys; the \"two\" means two commands: `yy` and `p`.)"},
+ {q:"Swap the current line with the one below it (two keystrokes).",a:"`ddp`",w:"`dd` cuts the line, then `p` pastes it below the line that moved up."},
+ {q:"Undo your last change, then redo it.",a:"`u` then `Ctrl-r`"}
+]},
+{t:"Quiz: HPC Cluster Job Submission (Slurm)",d:"28 questions: Slurm, batch jobs, resources, arrays, monitoring, modules",q:[
+ {q:"What is the primary role of a workload manager, such as Slurm, on an HPC cluster?",o:["Edit source-code files","Schedule and manage computational jobs and cluster resources","Store all user files permanently","Replace the Linux operating system"],a:"**(B)** Schedule and manage computational jobs and cluster resources"},
+ {q:"Which Slurm command submits a batch job script to the scheduler?",o:["`squeue`","`sbatch`","`sacct`","`scancel`"],a:"**(B)** `sbatch`"},
+ {q:"Which Slurm directive requests the number of CPUs assigned to each task?",o:["`#SBATCH --time`","`#SBATCH --mem`","`#SBATCH --cpus-per-task`","`#SBATCH --output`"],a:"**(C)** `#SBATCH --cpus-per-task`"},
+ {q:"What is the main purpose of a Slurm job array?",o:["To create additional login nodes","To submit many related tasks using one job script","To increase the memory of every compute node","To replace the scheduler"],a:"**(B)** To submit many related tasks using one job script"},
+ {q:"Which Slurm command is used to view accounting information about completed or historical jobs?",o:["`sacct`","`squeue`","`sinfo`","`sbatch`"],a:"**(A)** `sacct`",w:"`squeue` only shows jobs that are pending or running right now."},
+ {q:"The Slurm command used to submit a batch script is ____.",a:"`sbatch`"},
+ {q:"The Slurm command used to display jobs that are pending or running is ____.",a:"`squeue`"},
+ {q:"The Slurm command used to cancel a submitted job is ____.",a:"`scancel`",w:"Used as `scancel <jobid>`."},
+ {q:"The Slurm command used to display detailed information about a particular job is ____.",a:"`scontrol show job <jobid>`",x:"The paper wrote `scontrol -j 12345`. It needs the words `show job`."},
+ {q:"The Slurm command used to display information about available partitions and nodes is ____.",a:"`sinfo`"},
+ {q:"In a Slurm batch script, the directive used to specify the maximum wall-clock time for a job is ____.",a:"`#SBATCH --time=HH:MM:SS`",w:"For example `#SBATCH --time=24:00:00`. Days are allowed: `--time=1-00:00:00`."},
+ {q:"In a Slurm batch script, the directive used to request memory is ____.",a:"`#SBATCH --mem=16G`",w:"`--mem` is per node; `--mem-per-cpu` is the per-CPU alternative."},
+ {q:"The Slurm environment variable containing the job ID is ____.",a:"`$SLURM_JOB_ID`",w:"Underscores only.",x:"The paper wrote `$SLURM_JOB-ID` with a hyphen. Variable names can't contain hyphens."},
+ {q:"The Slurm environment variable that identifies the task number within a job array is ____.",a:"`$SLURM_ARRAY_TASK_ID`",w:"Related: `$SLURM_ARRAY_JOB_ID` (the shared parent ID). In `--output`, `%A` = array job ID and `%a` = task ID."},
+ {q:"Submit a Slurm batch script named `analysis.slurm`.",a:"`sbatch analysis.slurm`"},
+ {q:"Display all of your currently pending and running Slurm jobs.",a:"`squeue -u $USER`",w:"Newer Slurm: `squeue --me`."},
+ {q:"Display detailed information for Slurm job ID 456789.",a:"`scontrol show job 456789`"},
+ {q:"Cancel Slurm job ID 456789.",a:"`scancel 456789`"},
+ {q:"Display information about the cluster's available partitions and nodes.",a:"`sinfo`"},
+ {q:"Display accounting information for your completed jobs.",a:"`sacct -u $USER`",w:"Plain `sacct` shows your jobs since midnight; add `--starttime=YYYY-MM-DD` to go further back, or `-j <id>` for one job.",x:"The grader added `-u $USER` to the plain `sacct` on the paper."},
+ {q:"Write the Slurm directive for an array job that includes tasks 1 through 20.",a:"`#SBATCH --array=1-20`",x:"Directives start with `#SBATCH`, not `$SBATCH`. The paper used `$` and Slurm would ignore that line."},
+ {q:"Write the Slurm directive for an array job that includes tasks 1 to 100, ensuring no more than 10 array tasks run concurrently.",a:"`#SBATCH --array=1-100%10`",w:"`%10` = at most 10 tasks running at the same time."},
+ {q:"Write the command to load a software module named `gcc/12.2`.",a:"`module load gcc/12.2`",w:"Related: `module avail`, `module list`, `module unload`, `module purge`, `module spider`."},
+ {q:"Write the command to display the currently loaded software modules.",a:"`module list`"},
+ {q:"Write the Slurm directive to request 8 CPUs for the job.",a:"`#SBATCH --cpus-per-task=8`",w:"For one task with 8 threads. (`--ntasks=8` would be 8 separate tasks, e.g. MPI.)",x:"Again: `#SBATCH`, never `$SBATCH`."},
+ {q:"Write the Slurm directive to request 32 GB of memory.",a:"`#SBATCH --mem=32G`",w:"Slurm's unit letters are K, M, G, T, so write `32G` (not `32GB`)."},
+ {q:"Write the Slurm directive to request a maximum run time of 2 hours.",a:"`#SBATCH --time=02:00:00`"},
+ {q:"Run `analysis.slurm` interactively: obtain a shell on an allocated compute resource requesting 4 CPUs, 8 GB of memory, and 30 minutes.",c:"srun --cpus-per-task=4 --mem=8G --time=00:30:00 --pty bash\n# now you are on a compute node:\nbash analysis.slurm",a:"`srun --cpus-per-task=4 --mem=8G --time=00:30:00 --pty bash`",w:"`srun … --pty bash` gives an interactive shell on a compute node, and then you run the script there. Alternative: `salloc --cpus-per-task=4 --mem=8G --time=00:30:00`. The `#SBATCH` lines only belong inside a script file, never on the command line.",x:"The paper wrote `srun \\` followed by `$SBATCH` lines and then `sbatch analysis.slurm`. That mixes script directives into a command and then submits a batch job, which is not interactive."}
+]},
+{t:"Python Programming Examination",d:"30 minutes: lists, loops, functions, random, and an alternating series",q:[
+ {q:"Write a complete Python script that: (a) creates an empty list named `random_numbers`; (b) uses a loop to populate it with 100 random integer values between 1 and 100 (inclusive); (c) defines a custom function named `find_mode` that accepts a list of numbers and returns the mode (the value that appears most frequently); (d) invokes the function with `random_numbers` and prints the mode.",
+  c:"import random\n\nrandom_numbers = []                      # (a) empty list\nfor _ in range(100):                     # (b) loop 100 times\n    random_numbers.append(random.randint(1, 100))   # randint includes 100\n\ndef find_mode(numbers):                  # (c)\n    counts = {}\n    for n in numbers:\n        counts[n] = counts.get(n, 0) + 1\n    best = numbers[0]\n    for value, count in counts.items():\n        if count > counts[best]:\n            best = value\n    return best\n\nmode = find_mode(random_numbers)         # (d)\nprint(\"The mode is:\", mode)",
+  a:"Build the list with a loop and `random.randint(1, 100)`, count each value with a dictionary, and return the value with the biggest count.",w:"`random.randint(a, b)` includes both ends (numpy's `np.random.randint(1, 101)` excludes the top). A shorter `find_mode` body is `return max(counts, key=counts.get)`, or use `statistics.mode(numbers)`. The question says to use a loop, so don't use a list comprehension for (b)."},
+ {q:"Write a Python program to calculate and print the sum of the first 100 terms of the series (1/2) − (3/5) + (5/8) − (7/11) + … for i = 1, 2, 3, 4 …. Use a loop to compute the running total, and make the signs toggle correctly for every alternating term.",
+  c:"total = 0.0\nsign = 1                         # first term is positive\nfor i in range(1, 101):          # i = 1 .. 100\n    numerator = 2 * i - 1        # 1, 3, 5, 7, ...\n    denominator = 3 * i - 1      # 2, 5, 8, 11, ...\n    total += sign * numerator / denominator\n    sign = -sign                 # toggle + / -\nprint(\"Sum of first 100 terms:\", total)",
+  a:"Term i = (−1)^(i+1) · (2i − 1)/(3i − 1). Printed result ≈ **−0.12396**.",w:"Find the pattern first: the numerators go up by 2 (odd numbers, 2i−1) and the denominators go up by 3 (3i−1). The sign could also be `(-1)**(i+1)` or `1 if i % 2 else -1`. With 100 terms (an even number) the last term is negative, which is why the total is slightly below 0."}
+]}
+];
 /* ============ ENGINE ============ */
 (function(){
 "use strict";
@@ -2658,6 +2853,7 @@ function wireBack(fn){$$('[data-back]').forEach(b=>b.onclick=()=>go(fn))}
 
 /* ---------- HOME ---------- */
 const GAMES=[
+ {id:'final',name:'Final-Final',icon:'flame',sub:'Every real quiz from class, question by question, with the checked answer underneath',run:()=>finalFinal()},
  {id:'prep',name:'Exam Day Prep',icon:'book',sub:'Every command from every chapter, each with a one-line explanation',run:()=>prep()},
  {id:'forge',name:'Slurm Forge',icon:'forge',sub:'Drag #SBATCH lines into a working job script',run:()=>forgeMenu()},
  {id:'studio',name:'Script Studio',icon:'pen',sub:'Write a full Slurm script from scratch, auto-graded',run:()=>studioMenu()},
@@ -2679,7 +2875,7 @@ function home(){
       <div class="eyebrow">COMS 6100 · Fundamentals of Computational Science</div>
       <h1>Study for the final like you're <em>submitting jobs</em>.</h1>
       <p class="muted">Every topic from your slides: Linux, regex, sed and awk, SSH and processes, Slurm, Vim, LaTeX, then Python, NumPy, Matplotlib and pandas. Read the notes, then drill with quizzes, typed commands, drag-and-drop scripts and a boss fight.</p>
-      <div class="actions"><button class="btn" id="cta-prep">${I.book}Exam Day Prep</button><button class="btn amber" id="cta-boss">${I.skull}Start a Boss Fight</button><button class="btn ghost" id="cta-first">${I.book}Begin with Shell basics</button></div>
+      <div class="actions"><button class="btn bad" id="cta-final">${I.flame}Final-Final</button><button class="btn" id="cta-prep">${I.book}Exam Day Prep</button><button class="btn amber" id="cta-boss">${I.skull}Start a Boss Fight</button><button class="btn ghost" id="cta-first">${I.book}Begin with Shell basics</button></div>
     </div>
     <div class="queue" aria-label="Your progress shown as a job queue"><pre><span class="hd">$ squeue -u $USER</span>
 <span class="hd">JOBID   PARTITION NAME       ST  DONE</span>
@@ -2693,7 +2889,7 @@ ${queue}
   <p class="legend">Progress is saved in this browser only.  <button class="btn ghost" id="reset" style="padding:3px 10px;font-size:.8rem">Reset progress</button></p>`;
   $$('[data-topic]').forEach(b=>b.onclick=()=>go(topic,TOPICS.find(t=>t.id===b.dataset.topic)));
   $$('[data-game]').forEach(b=>b.onclick=()=>go(GAMES.find(g=>g.id===b.dataset.game).run));
-  $('#cta-boss').onclick=()=>go(bossSetup);$('#cta-prep').onclick=()=>go(prep);$('#cta-first').onclick=()=>go(topic,TOPICS[0]);
+  $('#cta-boss').onclick=()=>go(bossSetup);$('#cta-prep').onclick=()=>go(prep);$('#cta-final').onclick=()=>go(finalFinal);$('#cta-first').onclick=()=>go(topic,TOPICS[0]);
   const rs=$('#reset');rs.onclick=()=>{if(rs.dataset.arm){Object.assign(S,{xp:0,right:{},missed:{},streak:0,best:0,solved:{}});save();hud();go(home)}else{rs.dataset.arm=1;rs.textContent='Click again to erase everything'}};
 }
 
@@ -3011,6 +3207,26 @@ function prep(){
       sec.querySelectorAll('.prep-row').forEach(r=>{const show=!t||cat.includes(t)||r.textContent.toLowerCase().includes(t);r.hidden=!show;if(show)vis++});sec.hidden=!vis;n+=vis});
     $$('.prep-unit').forEach(h=>{let el=h.nextElementSibling,any=false;while(el&&el.classList.contains('prep-sec')){if(!el.hidden)any=true;el=el.nextElementSibling}h.hidden=!any});
     cnt.textContent=t?`${n} match${n===1?'':'es'}`:`${total} items`;$('#pnone').hidden=n>0};
+  q.oninput=filter;filter();
+}
+
+/* ---------- FINAL-FINAL: the real class quizzes ---------- */
+function finalFinal(){
+  const total=FINAL.reduce((a,s)=>a+s.q.length,0);
+  view.innerHTML=`${backBtn('Home')}<div class="tophead"><span class="ico" style="background:var(--bad-soft);color:var(--bad)">${I.flame}</span><div><div class="eyebrow">The quizzes from class</div><h1>Final-Final</h1></div></div>
+  <p class="muted" style="max-width:72ch;margin-top:0">${total} questions from the ${FINAL.length} quizzes taken in class, each with the checked correct answer underneath. Where the photographed paper had a wrong answer, a red <b>On the paper</b> note says what went wrong, so you don't repeat it. Turn on <b>Hide answers</b> to test yourself, then tap <b>Answer</b> to check.</p>
+  <div class="prep-tools"><input id="fq" type="search" placeholder="Search: scp, --array, ciw, itemize, sort -k …" aria-label="Search the quiz questions" autocomplete="off"><button class="btn ghost" id="fhide" aria-pressed="false" style="padding:7px 12px">Hide answers</button><span class="muted" id="fcount"></span></div>
+  <nav class="prep-nav" aria-label="Quizzes"><div class="pn-u"><b>Quizzes</b>${FINAL.map((s,i)=>`<a href="#" data-j="${i}">${esc(s.t)} (${s.q.length})</a>`).join('')}</div></nav>
+  ${FINAL.map((s,i)=>`<section class="prep-sec ff-sec" id="fs-${i}"><h3>${esc(s.t)}</h3><p class="ff-d">${inl(s.d)}</p>${s.q.map((q,k)=>`<article class="ff-q"><div class="ff-n">${k+1}</div><div class="ff-b"><p class="ff-t">${inl(q.q)}</p>${q.qc?`<pre class="code"><code>${esc(q.qc)}</code></pre>`:''}${q.o?`<ol class="ff-o" type="${/\([A-D]\)/.test(q.a)?'A':'a'}">${q.o.map(o=>`<li>${inl(o)}</li>`).join('')}</ol>`:''}<details class="ff-a" open><summary>Answer</summary><div class="ff-ans">${inl(q.a)}</div>${q.c?`<pre class="code"><code>${esc(q.c)}</code></pre>`:''}${q.w?`<p class="ff-w">${inl(q.w)}</p>`:''}${q.x?`<p class="ff-x"><b>On the paper:</b> ${inl(q.x)}</p>`:''}</details></div></article>`).join('')}</section>`).join('')}
+  <p class="legend" id="fnone" hidden>Nothing matches that search.</p>`;
+  wireBack(home);
+  $$('.pn-u a').forEach(a=>a.onclick=e=>{e.preventDefault();const s=$('#fs-'+a.dataset.j);if(s){s.hidden=false;s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
+  const hb=$('#fhide');hb.onclick=()=>{const hide=hb.getAttribute('aria-pressed')!=='true';hb.setAttribute('aria-pressed',hide);hb.textContent=hide?'Show answers':'Hide answers';$$('.ff-a').forEach(d=>d.open=!hide)};
+  const q=$('#fq'),cnt=$('#fcount');
+  const filter=()=>{const t=q.value.trim().toLowerCase();let n=0;
+    $$('.ff-sec').forEach(sec=>{const head=sec.querySelector('h3').textContent.toLowerCase();let vis=0;
+      sec.querySelectorAll('.ff-q').forEach(r=>{const show=!t||head.includes(t)||r.textContent.toLowerCase().includes(t);r.hidden=!show;if(show)vis++});sec.hidden=!vis;n+=vis});
+    cnt.textContent=t?`${n} match${n===1?'':'es'}`:`${total} questions`;$('#fnone').hidden=n>0};
   q.oninput=filter;filter();
 }
 

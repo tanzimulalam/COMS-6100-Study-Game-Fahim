@@ -131,6 +131,7 @@ function wireBack(fn){$$('[data-back]').forEach(b=>b.onclick=()=>go(fn))}
 
 /* ---------- HOME ---------- */
 const GAMES=[
+ {id:'final',name:'Final-Final',icon:'flame',sub:'Every real quiz from class, question by question, with the checked answer underneath',run:()=>finalFinal()},
  {id:'prep',name:'Exam Day Prep',icon:'book',sub:'Every command from every chapter, each with a one-line explanation',run:()=>prep()},
  {id:'forge',name:'Slurm Forge',icon:'forge',sub:'Drag #SBATCH lines into a working job script',run:()=>forgeMenu()},
  {id:'studio',name:'Script Studio',icon:'pen',sub:'Write a full Slurm script from scratch, auto-graded',run:()=>studioMenu()},
@@ -152,7 +153,7 @@ function home(){
       <div class="eyebrow">COMS 6100 · Fundamentals of Computational Science</div>
       <h1>Study for the final like you're <em>submitting jobs</em>.</h1>
       <p class="muted">Every topic from your slides: Linux, regex, sed and awk, SSH and processes, Slurm, Vim, LaTeX, then Python, NumPy, Matplotlib and pandas. Read the notes, then drill with quizzes, typed commands, drag-and-drop scripts and a boss fight.</p>
-      <div class="actions"><button class="btn" id="cta-prep">${I.book}Exam Day Prep</button><button class="btn amber" id="cta-boss">${I.skull}Start a Boss Fight</button><button class="btn ghost" id="cta-first">${I.book}Begin with Shell basics</button></div>
+      <div class="actions"><button class="btn bad" id="cta-final">${I.flame}Final-Final</button><button class="btn" id="cta-prep">${I.book}Exam Day Prep</button><button class="btn amber" id="cta-boss">${I.skull}Start a Boss Fight</button><button class="btn ghost" id="cta-first">${I.book}Begin with Shell basics</button></div>
     </div>
     <div class="queue" aria-label="Your progress shown as a job queue"><pre><span class="hd">$ squeue -u $USER</span>
 <span class="hd">JOBID   PARTITION NAME       ST  DONE</span>
@@ -166,7 +167,7 @@ ${queue}
   <p class="legend">Progress is saved in this browser only.  <button class="btn ghost" id="reset" style="padding:3px 10px;font-size:.8rem">Reset progress</button></p>`;
   $$('[data-topic]').forEach(b=>b.onclick=()=>go(topic,TOPICS.find(t=>t.id===b.dataset.topic)));
   $$('[data-game]').forEach(b=>b.onclick=()=>go(GAMES.find(g=>g.id===b.dataset.game).run));
-  $('#cta-boss').onclick=()=>go(bossSetup);$('#cta-prep').onclick=()=>go(prep);$('#cta-first').onclick=()=>go(topic,TOPICS[0]);
+  $('#cta-boss').onclick=()=>go(bossSetup);$('#cta-prep').onclick=()=>go(prep);$('#cta-final').onclick=()=>go(finalFinal);$('#cta-first').onclick=()=>go(topic,TOPICS[0]);
   const rs=$('#reset');rs.onclick=()=>{if(rs.dataset.arm){Object.assign(S,{xp:0,right:{},missed:{},streak:0,best:0,solved:{}});save();hud();go(home)}else{rs.dataset.arm=1;rs.textContent='Click again to erase everything'}};
 }
 
@@ -484,6 +485,26 @@ function prep(){
       sec.querySelectorAll('.prep-row').forEach(r=>{const show=!t||cat.includes(t)||r.textContent.toLowerCase().includes(t);r.hidden=!show;if(show)vis++});sec.hidden=!vis;n+=vis});
     $$('.prep-unit').forEach(h=>{let el=h.nextElementSibling,any=false;while(el&&el.classList.contains('prep-sec')){if(!el.hidden)any=true;el=el.nextElementSibling}h.hidden=!any});
     cnt.textContent=t?`${n} match${n===1?'':'es'}`:`${total} items`;$('#pnone').hidden=n>0};
+  q.oninput=filter;filter();
+}
+
+/* ---------- FINAL-FINAL: the real class quizzes ---------- */
+function finalFinal(){
+  const total=FINAL.reduce((a,s)=>a+s.q.length,0);
+  view.innerHTML=`${backBtn('Home')}<div class="tophead"><span class="ico" style="background:var(--bad-soft);color:var(--bad)">${I.flame}</span><div><div class="eyebrow">The quizzes from class</div><h1>Final-Final</h1></div></div>
+  <p class="muted" style="max-width:72ch;margin-top:0">${total} questions from the ${FINAL.length} quizzes taken in class, each with the checked correct answer underneath. Where the photographed paper had a wrong answer, a red <b>On the paper</b> note says what went wrong, so you don't repeat it. Turn on <b>Hide answers</b> to test yourself, then tap <b>Answer</b> to check.</p>
+  <div class="prep-tools"><input id="fq" type="search" placeholder="Search: scp, --array, ciw, itemize, sort -k …" aria-label="Search the quiz questions" autocomplete="off"><button class="btn ghost" id="fhide" aria-pressed="false" style="padding:7px 12px">Hide answers</button><span class="muted" id="fcount"></span></div>
+  <nav class="prep-nav" aria-label="Quizzes"><div class="pn-u"><b>Quizzes</b>${FINAL.map((s,i)=>`<a href="#" data-j="${i}">${esc(s.t)} (${s.q.length})</a>`).join('')}</div></nav>
+  ${FINAL.map((s,i)=>`<section class="prep-sec ff-sec" id="fs-${i}"><h3>${esc(s.t)}</h3><p class="ff-d">${inl(s.d)}</p>${s.q.map((q,k)=>`<article class="ff-q"><div class="ff-n">${k+1}</div><div class="ff-b"><p class="ff-t">${inl(q.q)}</p>${q.qc?`<pre class="code"><code>${esc(q.qc)}</code></pre>`:''}${q.o?`<ol class="ff-o" type="${/\([A-D]\)/.test(q.a)?'A':'a'}">${q.o.map(o=>`<li>${inl(o)}</li>`).join('')}</ol>`:''}<details class="ff-a" open><summary>Answer</summary><div class="ff-ans">${inl(q.a)}</div>${q.c?`<pre class="code"><code>${esc(q.c)}</code></pre>`:''}${q.w?`<p class="ff-w">${inl(q.w)}</p>`:''}${q.x?`<p class="ff-x"><b>On the paper:</b> ${inl(q.x)}</p>`:''}</details></div></article>`).join('')}</section>`).join('')}
+  <p class="legend" id="fnone" hidden>Nothing matches that search.</p>`;
+  wireBack(home);
+  $$('.pn-u a').forEach(a=>a.onclick=e=>{e.preventDefault();const s=$('#fs-'+a.dataset.j);if(s){s.hidden=false;s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
+  const hb=$('#fhide');hb.onclick=()=>{const hide=hb.getAttribute('aria-pressed')!=='true';hb.setAttribute('aria-pressed',hide);hb.textContent=hide?'Show answers':'Hide answers';$$('.ff-a').forEach(d=>d.open=!hide)};
+  const q=$('#fq'),cnt=$('#fcount');
+  const filter=()=>{const t=q.value.trim().toLowerCase();let n=0;
+    $$('.ff-sec').forEach(sec=>{const head=sec.querySelector('h3').textContent.toLowerCase();let vis=0;
+      sec.querySelectorAll('.ff-q').forEach(r=>{const show=!t||head.includes(t)||r.textContent.toLowerCase().includes(t);r.hidden=!show;if(show)vis++});sec.hidden=!vis;n+=vis});
+    cnt.textContent=t?`${n} match${n===1?'':'es'}`:`${total} questions`;$('#fnone').hidden=n>0};
   q.oninput=filter;filter();
 }
 
